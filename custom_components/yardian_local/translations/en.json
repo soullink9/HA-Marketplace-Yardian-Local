@@ -36,7 +36,8 @@
     },
     "error": {
       "cannot_connect": "Cannot reach the controller",
-      "invalid_auth": "Invalid access token"
+      "invalid_auth": "Invalid access token",
+      "unknown": "Unexpected error; the log has the details"
     },
     "abort": {
       "already_configured": "This controller is already set up",

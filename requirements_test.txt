@@ -1,0 +1,7 @@
+# The test suite: a real Home Assistant in the test process. This package pins homeassistant, pytest and the rest.
+# 0.13.375 brings Home Assistant 2026.10.4: it is the newest release, and no version for 2026.11 exists yet
+# (checked 2026-11-29). The integration targets 2026.11 only; tests/conftest.py bridges the difference for the test
+# run (test_package_bridge). Bump this, and delete that fixture, once a 2026.11 version is out.
+pytest-homeassistant-custom-component==0.13.375
+# Imported by the tests directly (the integration's own requirement; Home Assistant 2026.11 ships the same version).
+pyyardian==1.4.2

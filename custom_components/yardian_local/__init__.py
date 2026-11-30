@@ -11,8 +11,6 @@ How the pieces fit:
   "Last watering" sensor (so a day is never watered twice, even after a crash).
 """
 
-from __future__ import annotations
-
 from homeassistant.const import CONF_ACCESS_TOKEN, CONF_HOST, Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ConfigEntryAuthFailed, ConfigEntryNotReady

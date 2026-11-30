@@ -1,7 +1,5 @@
 """Sensors: active zone, last watering, rain delay, and estimated water use (Energy dashboard ready)."""
 
-from __future__ import annotations
-
 from datetime import datetime
 
 from homeassistant.components.sensor import SensorDeviceClass, SensorEntity, SensorStateClass

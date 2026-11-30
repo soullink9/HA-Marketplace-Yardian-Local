@@ -1,17 +1,15 @@
-"""Static checks for the watering blueprint. Run: python3 tests/test_blueprint.py
+"""Static checks for the watering blueprint, the mistakes that are easy to make when editing it by hand.
 
-Catches the mistakes that are easy to make when editing a long blueprint by hand:
 - an input that is defined but never used, or used but never defined
 - the trigger's start-time calculation drifting from the copy in the "start_ts" variable
 - a Jinja template that doesn't parse
 - an action other than the ones this blueprint is meant to call
-Needs PyYAML and Jinja2 (pip install -r tests/requirements.txt).
 """
 
 from pathlib import Path
-import sys
 
 import jinja2
+import pytest
 import yaml
 
 BLUEPRINT = Path(__file__).resolve().parents[1] / "blueprints/automation/yardian/yardian_lawn_schedule.yaml"
@@ -22,18 +20,14 @@ class _Input:
     """Placeholder for a !input tag."""
 
     def __init__(self, name: str) -> None:
-        """Remember the input's name."""
         self.name = name
 
 
-def _loader() -> type:
-    """A YAML loader that understands Home Assistant's !input tag."""
+class _Loader(yaml.SafeLoader):
+    """SafeLoader plus Home Assistant's !input tag."""
 
-    class Loader(yaml.SafeLoader):
-        """SafeLoader plus !input."""
 
-    Loader.add_constructor("!input", lambda loader, node: _Input(loader.construct_scalar(node)))
-    return Loader
+_Loader.add_constructor("!input", lambda loader, node: _Input(loader.construct_scalar(node)))
 
 
 def _walk(node, path=""):
@@ -48,39 +42,38 @@ def _walk(node, path=""):
         yield path, node
 
 
-def main() -> int:
-    """Run every check; print problems and return the number found."""
-    doc = yaml.load(BLUEPRINT.read_text(), Loader=_loader())
-    problems = []
+@pytest.fixture(scope="module")
+def doc() -> dict:
+    return yaml.load(BLUEPRINT.read_text(), Loader=_Loader)  # noqa: S506 - SafeLoader with one extra tag
 
+
+def _body(doc: dict) -> dict:
+    return {key: value for key, value in doc.items() if key != "blueprint"}
+
+
+def test_inputs_used_and_defined(doc: dict) -> None:
     defined = {name for section in doc["blueprint"]["input"].values() for name in section["input"]}
-    body = {k: v for k, v in doc.items() if k != "blueprint"}
-    used = {v.name for _, v in _walk(body) if isinstance(v, _Input)}
-    problems += [f"input defined but never used: {n}" for n in sorted(defined - used)]
-    problems += [f"input used but not defined: {n}" for n in sorted(used - defined)]
+    used = {value.name for _, value in _walk(_body(doc)) if isinstance(value, _Input)}
+    assert sorted(defined - used) == [], "defined but never used"
+    assert sorted(used - defined) == [], "used but not defined"
 
+
+def test_start_time_calculated_the_same_way_twice(doc: dict) -> None:
     trigger = next(t for t in doc["triggers"] if t.get("id") == "schedule")["value_template"]
-    variable = next(
-        a["variables"]["start_ts"] for a in doc["actions"] if "variables" in a and "start_ts" in a["variables"]
-    )
-    if trigger.rsplit("\n", 1)[0] != variable.rsplit("\n", 1)[0]:
-        problems.append("the schedule trigger and the start_ts variable no longer calculate the start the same way")
+    variable = next(a["variables"]["start_ts"] for a in doc["actions"] if "start_ts" in a.get("variables", {}))
+    assert trigger.rsplit("\n", 1)[0] == variable.rsplit("\n", 1)[0]
 
+
+def test_templates_parse_and_actions_allowed(doc: dict) -> None:
     env = jinja2.Environment(extensions=["jinja2.ext.loopcontrols", "jinja2.ext.do"])
-    for path, value in _walk(body):
+    for path, value in _walk(_body(doc)):
         if isinstance(value, str) and ("{{" in value or "{%" in value):
-            try:
-                env.parse(value)
-            except jinja2.TemplateSyntaxError as err:
-                problems.append(f"template does not parse at {path}: {err}")
-        if path.endswith(".action") and isinstance(value, str) and value not in ALLOWED_ACTIONS:
-            problems.append(f"unexpected action {value} at {path}")
-
-    for problem in problems:
-        print("FAIL", problem)
-    print(f"{BLUEPRINT.name}: {'OK' if not problems else f'{len(problems)} problem(s)'}")
-    return len(problems)
+            env.parse(value)  # raises TemplateSyntaxError, naming the template
+        if path.endswith(".action") and isinstance(value, str):
+            assert value in ALLOWED_ACTIONS, f"unexpected action {value} at {path}"
 
 
-if __name__ == "__main__":
-    sys.exit(1 if main() else 0)
+def test_source_url_on_github(doc: dict) -> None:
+    url = doc["blueprint"]["source_url"]
+    assert url.startswith("https://github.com/soullink9/HA-Marketplace-Yardian-Local/")
+    assert url.endswith(BLUEPRINT.relative_to(BLUEPRINT.parents[3]).as_posix())

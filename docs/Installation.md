@@ -1,15 +1,14 @@
 # Installation
 
 **Needs:** Home Assistant 2026.11 or newer, and a Yardian controller on the same network as Home Assistant, with its
-**access token** (shown in the Yardian app).
+**access token** (shown in the Yardian app). Home Assistant must reach the controller on port 880 (or 80 on some
+models); nothing else is contacted.
 
 ## From the Marketplace
 
-Open **Settings → Marketplace**, search for **Yardian Local** and install it, then
-restart Home Assistant. Updates then show up under **Settings → Updates**.
-
-If it isn't listed yet, add it from its link instead: this repository's address,
-`https://github.com/soullink9/HA-Marketplace-Yardian-Local`. Adding from a link needs Home Assistant to be connected to GitHub.
+Press the Marketplace button in the [README](../README.md), or open **Settings → Marketplace**, add this repository
+as a custom repository (`https://github.com/soullink9/HA-Marketplace-Yardian-Local`, category **Integration**), and
+install **Yardian Local**. The first install needs no restart: go straight on to [adding the controller](#2-add-the-controller).
 
 To install by hand instead, follow the steps below.
 
@@ -29,7 +28,7 @@ on the first start.
 3. Enter the controller's **IP address** and its **access token** from the Yardian app.
 
 Home Assistant checks both before saving. The controller becomes a device with a switch per zone and the entities
-listed in [Entities and Actions](Entities-and-Actions.md).
+listed in [Entities](Entities.md).
 
 **If you use Home Assistant's built-in Yardian integration, remove it**, so the controller isn't polled twice and the
 two don't fight over the zones. Automations that used its `yardian.start_irrigation` action can switch to
@@ -44,7 +43,7 @@ them, so the Energy dashboard's history stays correct.
 On the controller's device page, under **Configuration**:
 
 - Set each zone's **run time** in minutes (0 skips the zone). New zones start at 10 minutes.
-- Set **Flow rate** if you want water estimates. [Water Usage and Energy](Water-Usage-and-Energy.md) shows how to
+- Set **Flow rate** if you want water estimates. [How the Numbers Work](How-the-Numbers-Work.md) shows how to
   find it.
 
 These live in Home Assistant, not on the controller, and are kept across restarts. Turning a zone's switch on runs it
@@ -77,7 +76,9 @@ Both keep the entities, their settings, history and the water totals.
 
 ## Updating
 
-Replace the `yardian_local` folder with the new version from this repository and restart. To update the blueprint,
+From the Marketplace, updates show up under **Settings → Updates**. After installing one, Home Assistant asks for a
+restart (shown under **Settings → System → Repairs**); the new version runs after it. By hand, replace the
+`yardian_local` folder with the new version and restart. To update the blueprint,
 re-import it from the same address (Home Assistant asks before overwriting) and reload automations. Your automation
 keeps its settings. The [changelog](../CHANGELOG.md) lists what changed.
 

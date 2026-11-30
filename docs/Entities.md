@@ -1,4 +1,4 @@
-# Entities and Actions
+# Entities
 
 Each controller is one device, named as in the Yardian app. Zone entities use the zone names from the Yardian app.
 The controller is polled every 15 seconds.
@@ -27,6 +27,10 @@ on those models. The blueprint runs one zone at a time, so that doesn't matter t
 | **Flow rate** (number, configuration) | The flow rate every zone uses for the water estimate, in gal/min or L/min. 0 means no estimate. |
 | **Standby** (binary sensor, diagnostic) | On while the controller is in standby, as set in the Yardian app. Read only. |
 | **Rain delay** (sensor, diagnostic) | The controller's own rain delay, as it reports it. Read only. |
+
+**A newly enabled entity shows Unknown at first.** When you enable a disabled entity (a zone's own flow rate, say),
+Home Assistant reloads the integration about 30 seconds later, and the entity shows its value from then on. That is
+normal, not a bug.
 
 Run times and flow rates live in Home Assistant, not on the controller. They stay editable while the controller is
 offline, and they're restored after a restart. Water totals and the last watering time are saved in
@@ -71,7 +75,7 @@ A target without a dot is treated as a `notify.` action. Only `notify.` actions 
 
 ## Diagnostics download
 
-**Settings → Devices & services → Yardian Local → ⋮ → Download diagnostics** gives the controller's raw device
-information, operating information and zone list. The access token, Yardian ID, serial number and IOTC ID are
+**Settings → Devices & services → Yardian Local → ⋮ → Download diagnostics** gives the controller's setup (as saved
+when you added it), its raw device information, operating information and zone list. The access token, Yardian ID, serial number and IOTC ID are
 removed, and so is anything about your network or location (host name, IP and MAC addresses, Wi-Fi name and
 password, coordinates), so the file is safe to attach to an issue. It's the quickest way to support a new model.

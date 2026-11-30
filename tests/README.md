@@ -1,21 +1,30 @@
 # Tests
 
-Run everything from the repository root. Each test is a plain Python script, not a pytest suite: it prints what it
-checks and exits non-zero if anything failed. These are the commands the Test workflow runs:
+pytest with [pytest-homeassistant-custom-component](https://github.com/MatthewFlamm/pytest-homeassistant-custom-component):
+a real Home Assistant runs in the test process, and the controller is faked in `conftest.py`, so the tests need no
+controller and no network. Run them from the repository root:
 
 ```sh
-pip install -r tests/requirements.txt
-python3 tests/test_blueprint.py
-python3 tests/test_release.py
-python3 tests/test_integration.py
+scripts/install_checks.sh
+python -m pytest
 ```
 
-| Script | What it checks |
+| File | What it checks |
 |---|---|
+| `conftest.py` | Fixtures: custom integrations enabled, a config entry, the fake controller (`FakeClient`), and the bridge to the older Home Assistant the test package brings (see `requirements_test.txt`) |
+| `fixtures/` | The controller's device and operating information, as it answers, with identifiers and network details for the diagnostics test |
+| `test_init.py` | Setup, a rejected token (re-authentication), an unreachable controller (retried), unload saving the water totals |
+| `test_config_flow.py` | Adding a controller, every error on the form, duplicates, the unit system, re-authentication and Reconfigure, including a different controller at the address |
+| `test_switch.py` | Zone switches and `start_irrigation`: every start has a duration, 0 minutes is refused, disabled, malformed and missing zones are unavailable |
+| `test_button.py` | Stop all, and its availability while the controller is offline |
+| `test_binary_sensor.py` | Watering and Standby |
+| `test_sensor.py` | Active zone, Last watering, Rain delay, the water estimate and its cap after a long gap |
+| `test_number.py` | Run times and flow rates: defaults, changes, and restored values that are damaged or out of range |
+| `test_coordinator.py` | Saved water totals and last watering time, good and damaged files |
+| `test_services.py` | `yardian_local.notify` only ever calls `notify.` actions, and never fails on a missing phone |
+| `test_diagnostics.py` | The diagnostics download keeps what helps and removes identifiers, network details and location |
+| `test_translations.py` | Every entity's name and icon resolve, the English names don't change, no URL in any translation, the minimum Home Assistant version agrees everywhere, every docs page is linked from the README |
 | `test_blueprint.py` | Static checks for the watering blueprint |
-| `test_integration.py` | The integration's own code against stand-ins for Home Assistant and a fake controller (`stubs.py`): `yardian_local.notify` only ever calls `notify.` actions, malformed controller answers mark entities unavailable instead of crashing, damaged saved water totals and restored settings are ignored, and the diagnostics file holds no identifiers or network details |
-| `test_release.py` | The release scripts in `scripts/`: the version check and notes, building and checking the zip, publishing to a fake Gitea server, and working out which releases GitHub still needs |
+| `test_release.py` | The release scripts (publishing against a fake Gitea server), the date version rules, the workflow rules and the no-telemetry check |
 
-[CONTRIBUTING.md](../CONTRIBUTING.md#checking-a-change) says which to run for which change, and how long each takes.
-The blueprint check reads the file without running it, the integration check runs against stand-ins rather than Home Assistant, and nothing here talks to a controller, so try changes on a
-real Home Assistant and a real controller too.
+Nothing here talks to a real controller, so try changes on a real Home Assistant and a real controller too.

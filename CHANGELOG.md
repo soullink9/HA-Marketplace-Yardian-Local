@@ -1,5 +1,43 @@
 # Changelog
 
+## 2026.11.29
+
+Housekeeping release: the project now follows the same maintenance rules as its sister projects. Watering, the
+entities and the blueprint work as before, and nothing changes in your setup.
+
+- **Versions are now dates.** This release is 2026.11.29, the format Home Assistant uses for itself; a second
+  release on the same day gets a fourth number (2026.11.29.2). The Marketplace offers it as an update over 1.3.2.
+- **Now under the MIT License** (it was GPL-3.0): use, copy, change and share it freely, as long as you keep the
+  copyright notice. Earlier releases keep their licence.
+- **Renaming an entity ID keeps the entity in place.** Home Assistant 2026.11 can rename an entity without removing
+  and re-adding it; the integration now says it supports that, so a renamed run time or flow rate isn't restored a
+  second time.
+- **Clearer setup errors.** A problem that isn't a connection problem now shows "Unexpected error" on the setup form
+  and logs the details, instead of "Cannot reach the controller".
+- **The diagnostics download includes the controller's setup** (with the address, access token, Yardian ID and
+  serial number removed), which helps with bug reports.
+- The documentation pages are reorganised: [Settings](docs/Settings.md), [Entities](docs/Entities.md),
+  [Dashboards and Automations](docs/Dashboards-and-Automations.md), [How the Numbers Work](docs/How-the-Numbers-Work.md)
+  and [Troubleshooting](docs/Troubleshooting.md) are new or renamed, and [Privacy](docs/Privacy.md) lists every
+  connection and the telemetry checks. A [security policy](SECURITY.md) says how to report a vulnerability.
+
+### Repository
+
+- Tests now run on a real Home Assistant with `pytest-homeassistant-custom-component` (pinned in
+  `requirements_test.txt`), replacing the stand-ins in `tests/stubs.py`. Its newest release still brings Home
+  Assistant 2026.10.4, so `tests/conftest.py` bridges the setup and unload differences for the test run until a
+  2026.11 version is out.
+- The checks live in `scripts/` (`install_checks.sh`, `check.sh`, `release_tag.sh`, `publish_github_release.sh`), so
+  Gitea and GitHub run the same code. Every workflow uses bash, turns telemetry off (`GH_TELEMETRY`, `DO_NOT_TRACK`,
+  checked by a test), and the GitHub workflows that run on pull requests fetch with plain git instead of
+  `actions/checkout`.
+- The Gitea image is pinned by digest, and ruff by version and wheel hashes (`requirements-ci.txt`).
+- The release scripts accept only date-version tags, never publish pre-releases, and check the brand icons' sizes and
+  the licence in the zip.
+- Schemas use `probatio`, and `from __future__ import annotations` is gone, as Home Assistant 2026.11 does.
+- The licence is MIT (`LICENSE`, also inside the integration folder so it ships in the zip), the Code of Conduct is
+  the Contributor Covenant 2.1, and `SECURITY.md` is new.
+
 ## 1.3.2 (2026-11-25)
 
 Dependency check. Nothing changes in the integration or the blueprint, and nothing to change in your setup.

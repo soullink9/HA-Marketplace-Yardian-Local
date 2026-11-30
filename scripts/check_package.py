@@ -10,7 +10,8 @@ custom_components/<domain>/ by the domain in its manifest.json. So this checks:
 2. everything is inside one folder named after the domain (yardian_local/), with no absolute paths or "..", so
    nothing lands outside it when unzipped;
 3. the folder holds __init__.py and a manifest.json whose domain is the folder's name, with the keys Home
-   Assistant and the Marketplace need, and the icon the Marketplace shows (brand/icon.png);
+   Assistant and the Marketplace need, the licence, and the brand icons Home Assistant shows (brand/icon.png at
+   256×256 and brand/icon@2x.png at 512×512 pixels);
 4. the version inside matches the repository's manifest.json, so the zip is the build it claims to be;
 5. it holds exactly the integration's files: none missing, and no leftovers such as __pycache__.
 
@@ -19,12 +20,15 @@ Exits non-zero, with every problem found, when the zip isn't fit to publish.
 
 import json
 from pathlib import Path, PurePosixPath
+import struct
 import sys
 from zipfile import BadZipFile, ZipFile
 
 ROOT = Path(__file__).resolve().parents[1]
 DOMAIN = "yardian_local"
-REQUIRED_FILES = ("__init__.py", "manifest.json", "brand/icon.png")
+REQUIRED_FILES = ("__init__.py", "manifest.json", "LICENSE", "brand/icon.png", "brand/icon@2x.png")
+# The brand icons and their sizes in pixels (square), as Home Assistant expects them.
+ICON_SIZES = {"brand/icon.png": 256, "brand/icon@2x.png": 512}
 # What Home Assistant needs to load a custom integration, and the Marketplace to list it.
 REQUIRED_KEYS = ("domain", "name", "version", "documentation", "issue_tracker", "codeowners")
 
@@ -60,6 +64,11 @@ def problems_in(zip_path):
         for required in REQUIRED_FILES:
             if f"{DOMAIN}/{required}" not in names:
                 problems.append(f"missing {DOMAIN}/{required}")
+        for icon, size in ICON_SIZES.items():
+            if f"{DOMAIN}/{icon}" in names:
+                found = png_size(archive.read(f"{DOMAIN}/{icon}"))
+                if found != (size, size):
+                    problems.append(f"{DOMAIN}/{icon} is {found or 'not a PNG'}, it must be {size}×{size}")
         if f"{DOMAIN}/manifest.json" in names:
             problems += manifest_problems(archive.read(f"{DOMAIN}/manifest.json"))
         expected = repository_files()
@@ -69,6 +78,13 @@ def problems_in(zip_path):
             if PurePosixPath(extra).parts[0] == DOMAIN:
                 problems.append(f"not one of the integration's files: {extra}")
         return problems
+
+
+def png_size(data):
+    """(width, height) of a PNG image, read from its header, or None if it isn't a PNG."""
+    if data[:8] != b"\x89PNG\r\n\x1a\n" or data[12:16] != b"IHDR":
+        return None
+    return struct.unpack(">II", data[16:24])
 
 
 def manifest_problems(raw):

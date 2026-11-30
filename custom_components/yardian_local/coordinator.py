@@ -5,8 +5,6 @@ from it. It also holds the values that live in Home Assistant rather than on the
 times, flow rates, water totals and the time watering last started.
 """
 
-from __future__ import annotations
-
 from datetime import datetime
 import logging
 import math

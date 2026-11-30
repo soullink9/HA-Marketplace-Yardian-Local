@@ -1,7 +1,5 @@
 """Binary sensors: watering (any zone running) and the controller's standby mode."""
 
-from __future__ import annotations
-
 from homeassistant.components.binary_sensor import BinarySensorDeviceClass, BinarySensorEntity
 from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant

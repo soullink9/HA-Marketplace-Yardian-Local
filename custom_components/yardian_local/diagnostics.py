@@ -4,8 +4,6 @@ Shows what the controller actually reports, which is the quickest way to support
 Identifiers and network details are redacted so the file is safe to attach to an issue.
 """
 
-from __future__ import annotations
-
 import re
 from typing import Any
 
@@ -52,9 +50,10 @@ def redact(data: Any) -> Any:
 
 
 async def async_get_config_entry_diagnostics(hass: HomeAssistant, entry: YardianConfigEntry) -> dict[str, Any]:
-    """Return the controller's raw device info, operating info and zone list."""
+    """Return the config entry, the controller's raw device info, operating info and zone list, all redacted."""
     coordinator = entry.runtime_data
     return {
+        "entry": {"data": redact(dict(entry.data)), "options": redact(dict(entry.options))},
         "device_info": redact(coordinator.raw_info),
         "oper_info": redact(coordinator.data["oper"]),
         "zones": redact(coordinator.data["zones"]),

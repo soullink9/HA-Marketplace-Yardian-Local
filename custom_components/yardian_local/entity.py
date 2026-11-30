@@ -1,9 +1,8 @@
 """Base class shared by every Yardian Local entity."""
 
-from __future__ import annotations
-
 from collections.abc import Awaitable
 
+from homeassistant.core import callback
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
@@ -28,6 +27,17 @@ class YardianEntity(CoordinatorEntity[YardianCoordinator]):
         self._attr_device_info = coordinator.device_info
         if zone is not None:
             self._attr_translation_placeholders = {"zone_name": self.zone_name(zone)}
+
+    @callback
+    def async_entity_id_changed(self, old_entity_id: str) -> None:
+        """Keep the entity in place when the user renames its entity ID (Home Assistant 2026.11).
+
+        Nothing here is keyed on the entity ID (the coordinator and the restored number values are keyed on the
+        zone), so there is nothing to move. Defining the hook tells Home Assistant this entity can be renamed in
+        place, instead of being removed and added again, which would re-run ``async_added_to_hass`` and restore
+        the number settings a second time.
+        """
+        super().async_entity_id_changed(old_entity_id)
 
     def zone_name(self, zone: int) -> str:
         """Return the zone's name as set in the Yardian app."""

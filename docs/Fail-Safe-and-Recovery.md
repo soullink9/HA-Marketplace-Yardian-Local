@@ -65,4 +65,4 @@ The **Stop all** button goes unavailable while the controller can't be reached; 
 - **The controller's own schedule** in the Yardian app still runs if you leave it on. Turn it off if the blueprint is
   your schedule.
 
-See also [Known Limitations](Known-Limitations.md).
+See also [Troubleshooting](Troubleshooting.md).

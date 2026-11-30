@@ -1,4 +1,0 @@
-# What the checks need beyond Python 3.14 itself.
-pyyaml
-jinja2
-ruff

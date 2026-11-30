@@ -4,29 +4,33 @@ Also handles a token that stops working (re-authentication) and a controller tha
 (Reconfigure), both without removing the entry, so entities, history and saved water totals stay.
 """
 
-from __future__ import annotations
-
 from collections.abc import Mapping
+import logging
 from typing import Any
 
 from homeassistant.config_entries import ConfigFlow, ConfigFlowResult
 from homeassistant.const import CONF_ACCESS_TOKEN, CONF_HOST
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.util.unit_system import US_CUSTOMARY_SYSTEM
-from pyyardian import AsyncYardianClient, NotAuthorizedException
-import voluptuous as vol
+import probatio
+from pyyardian import AsyncYardianClient, NetworkException, NotAuthorizedException
 
 from .const import CONF_UNITS, DOMAIN
 
-STEP_USER_SCHEMA = vol.Schema({vol.Required(CONF_HOST): str, vol.Required(CONF_ACCESS_TOKEN): str})
-STEP_REAUTH_SCHEMA = vol.Schema({vol.Required(CONF_ACCESS_TOKEN): str})
-STEP_RECONFIGURE_SCHEMA = vol.Schema({vol.Required(CONF_HOST): str})
+_LOGGER = logging.getLogger(__name__)
+
+STEP_USER_SCHEMA = probatio.Schema({probatio.Required(CONF_HOST): str, probatio.Required(CONF_ACCESS_TOKEN): str})
+STEP_REAUTH_SCHEMA = probatio.Schema({probatio.Required(CONF_ACCESS_TOKEN): str})
+STEP_RECONFIGURE_SCHEMA = probatio.Schema({probatio.Required(CONF_HOST): str})
 
 
 class YardianLocalConfigFlow(ConfigFlow, domain=DOMAIN):
     """Add a Yardian controller."""
 
+    # Bump one of these, and add a step to async_migrate_entry in __init__.py, whenever what is stored in the
+    # entry changes, so existing installs upgrade in place.
     VERSION = 1
+    MINOR_VERSION = 1
 
     async def _async_connect(self, host: str, token: str) -> tuple[dict[str, Any], dict[str, str]]:
         """Ask the controller for its device info; return it, or the form errors to show instead."""
@@ -35,8 +39,13 @@ class YardianLocalConfigFlow(ConfigFlow, domain=DOMAIN):
             return await client.fetch_device_info(), {}
         except NotAuthorizedException:
             return {}, {"base": "invalid_auth"}
-        except Exception:  # noqa: BLE001 - wrong address, offline, timeout: all "can't connect" to the user
+        except NetworkException, OSError, TimeoutError:
+            # Wrong address, controller offline or a timeout: all "can't connect" to the user.
             return {}, {"base": "cannot_connect"}
+        except Exception:
+            # Anything else is a bug or an answer the controller isn't known to give: say so, and log it for a report.
+            _LOGGER.exception("Unexpected error while checking the Yardian controller")
+            return {}, {"base": "unknown"}
 
     async def async_step_user(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Ask for host and token; one entry per controller (keyed by its Yardian ID)."""

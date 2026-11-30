@@ -1,16 +1,29 @@
-# Water Usage and Energy
+# How the Numbers Work
+
+Where each value comes from. Most come straight from the controller every 15 seconds; the water totals are
+calculated in Home Assistant.
+
+| Entity | Where it comes from |
+|---|---|
+| Zone switches, **Watering**, **Active zone** | The controller's list of zones and of running zones, read every 15 seconds. A running zone that isn't in the zone list is ignored. |
+| **Last watering** | The time Home Assistant started a zone, or the first poll that saw watering start from anywhere else (the Yardian app, the controller's own schedule). Saved straight away, so it survives a power cut. |
+| **Rain delay** | The controller's `iRainDelay`, in seconds, as it reports it. Anything that isn't a whole, non-negative number shows as unknown. |
+| **Standby** | The controller's `iStandby`, an end time: on until then. |
+| **Water used** (total and per zone) | Calculated: time each zone ran × its flow rate. The rest of this page explains it. |
+
+## Water used
 
 Yardian controllers have no flow sensor, so the integration **estimates** water use: how long each zone ran,
 times its flow rate. Get the flow rate right and the estimate is close; it's not a meter reading.
 
-## Units
+### Units
 
 Water totals use **gallons** and flow rates **gal/min** if Home Assistant was set to US customary units when you added
 the controller, and **litres** and **L/min** otherwise. The unit is fixed at that moment on purpose: if it followed
 Home Assistant's unit system, switching the system later would silently turn litres into gallons and break the
 Energy dashboard's history.
 
-## Finding your flow rate
+### Finding your flow rate
 
 The best source is your water meter:
 
@@ -27,14 +40,14 @@ way, enable its own **`<zone>` flow rate** entity (it's disabled by default: ope
 
 Without a water meter, your irrigation installer's design sheet often lists gallons per minute per zone.
 
-## Adding it to the Energy dashboard
+### Adding it to the Energy dashboard
 
 1. **Settings → Dashboards → Energy**, then in the **Water consumption** section choose **Add water source**.
 2. Pick the controller's **Water used** sensor.
 
 Add **either** the total **or** the per-zone sensors, not both, or the water is counted twice.
 
-## How it's counted
+### How it's counted
 
 - Every 15 seconds, each zone that was running at the previous poll is credited with the time since then, at its flow
   rate.
@@ -44,7 +57,7 @@ Add **either** the total **or** the per-zone sensors, not both, or the water is 
   loses at most about a minute of counting.
 - The totals only ever go up. Changing a flow rate only affects watering from then on.
 
-## What isn't counted
+### What isn't counted
 
 - **Watering while Home Assistant is down**, since nothing is polling the controller then.
 - **A flow rate of 0** means no estimate for that zone.

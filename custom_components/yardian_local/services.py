@@ -1,13 +1,11 @@
 """Integration-wide actions. (``start_irrigation`` is an entity action, registered in switch.py.)"""
 
-from __future__ import annotations
-
 import logging
 import re
 
 from homeassistant.core import HomeAssistant, ServiceCall, callback
 from homeassistant.helpers import config_validation as cv
-import voluptuous as vol
+import probatio
 
 from .const import DOMAIN
 
@@ -18,13 +16,13 @@ _LOGGER = logging.getLogger(__name__)
 # to call any other action in Home Assistant.
 NOTIFY_TARGET = re.compile(r"(?:notify\.)?(?P<name>[a-z0-9_]+)")
 
-NOTIFY_SCHEMA = vol.Schema(
+NOTIFY_SCHEMA = probatio.Schema(
     {
         # Targets are checked one by one in notify() rather than here: a schema error would stop the calling
         # automation, which is exactly what this action exists to prevent (see notify()).
-        vol.Required("targets"): vol.All(cv.ensure_list, [cv.string]),
-        vol.Optional("title"): cv.string,
-        vol.Required("message"): cv.string,
+        probatio.Required("targets"): probatio.All(probatio.EnsureList(), [cv.string]),
+        probatio.Optional("title"): cv.string,
+        probatio.Required("message"): cv.string,
     }
 )
 

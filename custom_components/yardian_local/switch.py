@@ -4,8 +4,6 @@ Every start sends the controller a duration, so the controller stops the zone on
 Home Assistant goes down. Nothing in this integration ever starts a zone without one.
 """
 
-from __future__ import annotations
-
 from typing import Any
 
 from homeassistant.components.switch import SwitchEntity
@@ -13,7 +11,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers import entity_platform
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
-import voluptuous as vol
+import probatio
 
 from .const import DOMAIN
 from .coordinator import YardianConfigEntry, YardianCoordinator
@@ -32,7 +30,7 @@ async def async_setup_entry(
     # yardian_local.start_irrigation: run a zone for an explicit number of minutes (used by the blueprint).
     entity_platform.async_get_current_platform().async_register_entity_service(
         "start_irrigation",
-        {vol.Required("duration"): vol.All(vol.Coerce(int), vol.Range(min=1, max=1440))},
+        {probatio.Required("duration"): probatio.All(probatio.Coerce(int), probatio.Range(min=1, max=1440))},
         "async_turn_on",
     )
 

@@ -4,8 +4,6 @@ They are number entities so they can be changed from a dashboard, and they resto
 restart. The controller never sees them; the coordinator and the blueprint read them.
 """
 
-from __future__ import annotations
-
 import math
 
 from homeassistant.components.number import NumberDeviceClass, NumberMode, RestoreNumber
