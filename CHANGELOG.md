@@ -1,5 +1,21 @@
 # Changelog
 
+## 2026.12.12
+
+Dependency update: every dependency checked against its newest release. Nothing changes in the integration, the
+entities or the blueprint.
+
+- The integration's own requirement, pyyardian 1.4.2, is still the newest release (the version Home Assistant
+  2026.12.2 ships). It doesn't use orjson, the JSON library whose vulnerabilities Home Assistant 2026.12.2 fixes; update
+  Home Assistant itself to 2026.12.2 for that fix.
+
+### Repository
+
+- ruff 0.17.6 → 0.17.7 (pinned by version and wheel hashes in `requirements-ci.txt`).
+- Gitea job image `python:3.14-trixie` moved to its current digest.
+- Already the newest, unchanged: `actions/checkout` v7.0.1, `actions/setup-python` v7.1.0, hassfest, the HACS action
+  and `pytest-homeassistant-custom-component` 0.13.375.
+
 ## 2026.11.29
 
 Housekeeping release: the project now follows the same maintenance rules as its sister projects. Watering, the
