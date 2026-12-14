@@ -9,9 +9,7 @@ from typing import Any
 from homeassistant.components.switch import SwitchEntity
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ServiceValidationError
-from homeassistant.helpers import entity_platform
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
-import probatio
 
 from .const import DOMAIN
 from .coordinator import YardianConfigEntry, YardianCoordinator
@@ -24,21 +22,16 @@ PARALLEL_UPDATES = 1
 async def async_setup_entry(
     hass: HomeAssistant, entry: YardianConfigEntry, async_add_entities: AddConfigEntryEntitiesCallback
 ) -> None:
-    """Add a switch for every zone the controller reports, and the start_irrigation action."""
+    """Add a switch for every zone the controller reports. (``start_irrigation`` is registered in services.py.)"""
     coordinator = entry.runtime_data
     async_add_entities(YardianZone(coordinator, zone) for zone in range(len(coordinator.data["zones"])))
-    # yardian_local.start_irrigation: run a zone for an explicit number of minutes (used by the blueprint).
-    entity_platform.async_get_current_platform().async_register_entity_service(
-        "start_irrigation",
-        {probatio.Required("duration"): probatio.All(probatio.Coerce(int), probatio.Range(min=1, max=1440))},
-        "async_turn_on",
-    )
 
 
 class YardianZone(YardianEntity, SwitchEntity):
     """A sprinkler zone. Turning it on runs it for its "run time" (or the duration passed in)."""
 
     _attr_translation_key = "zone"  # for its icon; the name is the zone's own
+    zone: int  # always a zone here (never the whole controller)
 
     def __init__(self, coordinator: YardianCoordinator, zone: int) -> None:
         """Create the switch for 0-based ``zone``, named as in the Yardian app."""

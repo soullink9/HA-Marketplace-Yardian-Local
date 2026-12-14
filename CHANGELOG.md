@@ -1,5 +1,29 @@
 # Changelog
 
+## 2026.12.13
+
+Yardian Local now meets every rule of Home Assistant's integration quality scale up to Platinum, the highest tier.
+Watering, the entities and the blueprint work as before; nothing to change in your setup.
+
+- **Standby shows unknown, not off,** when the controller's answer doesn't include it, so a missing value no longer
+  looks like "not in standby".
+- **`yardian_local.start_irrigation` is always available,** like `yardian_local.notify`: it's registered when the
+  integration loads instead of when a controller connects, so automations that use it stay valid while the controller
+  is offline.
+- **Docs:** [Installation](docs/Installation.md) lists the supported controllers, and
+  [Troubleshooting](docs/Troubleshooting.md) notes that the controller isn't discovered automatically.
+
+### Repository
+
+- `custom_components/yardian_local/quality_scale.yaml` records every quality scale rule as done or exempt, with the
+  reason, and `manifest.json` declares `"quality_scale": "platinum"`. `tests/test_quality_scale.py` keeps it complete.
+- Strict typing: mypy 2.4.1 in strict mode, pinned by version and hashes (`requirements-mypy.txt`), checks the
+  integration against Home Assistant 2026.12.2 (`requirements_typing.txt`) in its own `.venv-typing/`. A type stub in
+  `typings/pyyardian/` covers the library, which has no type hints. New `typing` job in GitHub's CI;
+  `scripts/check.sh` runs it everywhere else.
+- The tests now fail below 95% coverage (99% today).
+- mypy and its dependencies checked for telemetry: none ([Privacy](docs/Privacy.md)).
+
 ## 2026.12.12
 
 Dependency update: every dependency checked against its newest release. Nothing changes in the integration, the

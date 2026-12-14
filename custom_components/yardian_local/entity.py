@@ -44,7 +44,7 @@ class YardianEntity(CoordinatorEntity[YardianCoordinator]):
         zones = self.coordinator.data["zones"]
         return str(zones[zone][0]) if zone < len(zones) else f"Zone {zone + 1}"
 
-    async def _call(self, command: Awaitable, started: bool = False) -> None:
+    async def _call(self, command: Awaitable[None], started: bool = False) -> None:
         """Send a command to the controller, then refresh so the UI catches up quickly.
 
         ``started=True`` records the time as the last watering start (zone switches pass this).

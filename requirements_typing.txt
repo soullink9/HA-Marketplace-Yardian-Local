@@ -1,0 +1,5 @@
+# What mypy checks the integration against (scripts/check.sh typing), in .venv-typing/, apart from the test suite:
+# the newest Home Assistant, which the integration targets (the test suite's package still brings an older one, see
+# requirements_test.txt), and the integration's own requirement. Bump homeassistant with every Home Assistant release.
+homeassistant==2026.12.2
+pyyardian==1.4.2

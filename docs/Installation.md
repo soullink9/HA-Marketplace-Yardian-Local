@@ -4,6 +4,19 @@
 **access token** (shown in the Yardian app). Home Assistant must reach the controller on port 880 (or 80 on some
 models); nothing else is contacted.
 
+## Supported controllers
+
+Every controller [pyyardian](https://github.com/aeon-matrix/pyyardian) 1.4.2 knows, on its local API:
+
+| Model | Name | Zones |
+|---|---|---|
+| YDN1600, YDN1602 | Yardian | 12, 8 |
+| PRO1600, PRO1602, PRO1900, PRO1902, PRO1906 | Yardian Pro (YP) | 12, 8, 12, 8, 6 |
+| PRO1900C1, PRO1902C1, PRO1906C1 | Yardian Pro C1 (YC) | 12, 8, 6 |
+
+Other models may work if they answer the same API; the zones are then whatever the controller lists. The controller
+isn't found automatically (it doesn't announce itself on the network), so you enter its IP address.
+
 ## From the Marketplace
 
 Press the Marketplace button in the [README](../README.md), or open **Settings → Marketplace**, add this repository

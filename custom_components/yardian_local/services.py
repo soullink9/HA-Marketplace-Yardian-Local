@@ -1,10 +1,15 @@
-"""Integration-wide actions. (``start_irrigation`` is an entity action, registered in switch.py.)"""
+"""The integration's actions: ``yardian_local.notify`` and ``yardian_local.start_irrigation``.
+
+Both are registered once, when the integration loads (``async_setup``), not per controller: an automation that uses
+them stays valid while a controller is offline or not set up yet, and Home Assistant explains why a call failed.
+"""
 
 import logging
 import re
 
+from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant, ServiceCall, callback
-from homeassistant.helpers import config_validation as cv
+from homeassistant.helpers import config_validation as cv, service
 import probatio
 
 from .const import DOMAIN
@@ -35,7 +40,7 @@ def notify_action_name(target: str) -> str | None:
 
 @callback
 def async_setup_services(hass: HomeAssistant) -> None:
-    """Register ``yardian_local.notify``."""
+    """Register ``yardian_local.notify`` and ``yardian_local.start_irrigation``."""
 
     async def notify(call: ServiceCall) -> None:
         """Send one notification to several notify actions, never failing.
@@ -62,3 +67,14 @@ def async_setup_services(hass: HomeAssistant) -> None:
                 _LOGGER.warning("Notification to notify.%s failed: %s", name, err)
 
     hass.services.async_register(DOMAIN, "notify", notify, schema=NOTIFY_SCHEMA)
+
+    # Run a zone switch for an explicit number of minutes (used by the blueprint). Home Assistant calls the switch's
+    # async_turn_on with the duration; a zone that can't start raises a translated error from there.
+    service.async_register_platform_entity_service(
+        hass,
+        DOMAIN,
+        "start_irrigation",
+        entity_domain=Platform.SWITCH,
+        schema={probatio.Required("duration"): probatio.All(probatio.Coerce(int), probatio.Range(min=1, max=1440))},
+        func="async_turn_on",
+    )

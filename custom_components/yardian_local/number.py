@@ -46,9 +46,10 @@ class _Setting(YardianEntity, RestoreNumber):
     available = True
 
     @property
-    def _values(self) -> dict:
+    def _values(self) -> dict[int | None, float]:
         """The coordinator dict this setting is stored in."""
-        return getattr(self.coordinator, self._values_attr)
+        values: dict[int | None, float] = getattr(self.coordinator, self._values_attr)
+        return values
 
     async def async_added_to_hass(self) -> None:
         """Restore the value saved before the last restart (or use the default the first time, or if it's invalid)."""
@@ -63,8 +64,11 @@ class _Setting(YardianEntity, RestoreNumber):
         Restored state comes from a file on disk; a damaged one must not give a zone a run time of NaN or
         10,000 minutes.
         """
-        is_number = isinstance(value, int | float) and math.isfinite(value)
-        if is_number and self.native_min_value <= value <= self.native_max_value:
+        if (
+            isinstance(value, int | float)
+            and math.isfinite(value)
+            and self.native_min_value <= value <= self.native_max_value
+        ):
             return value
         return self._default
 

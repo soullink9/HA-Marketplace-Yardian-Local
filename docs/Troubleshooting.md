@@ -34,6 +34,8 @@ download (see [Entities](Entities.md#diagnostics-download)), which removes ident
 
 ### The integration
 
+- **The controller isn't discovered.** It doesn't announce itself on the network, so enter its IP address when adding
+  it, and use **Reconfigure** if the address changes.
 - **New or renamed zones need a reload.** Zones and their names are read when the integration starts. After adding or
   renaming a zone in the Yardian app, reload the integration (**Settings → Devices & services → Yardian Local → ⋮ →
   Reload**).

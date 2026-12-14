@@ -2,9 +2,18 @@
 
 from homeassistant.core import HomeAssistant, ServiceCall
 from homeassistant.exceptions import HomeAssistantError
+from homeassistant.setup import async_setup_component
 import pytest
 
+from custom_components.yardian_local.const import DOMAIN
 from custom_components.yardian_local.services import notify_action_name
+
+
+async def test_actions_exist_without_a_controller(hass: HomeAssistant) -> None:
+    """Both actions are registered when the integration loads, before any controller is set up."""
+    assert await async_setup_component(hass, DOMAIN, {})
+    assert hass.services.has_service(DOMAIN, "notify")
+    assert hass.services.has_service(DOMAIN, "start_irrigation")
 
 
 async def test_notify(hass: HomeAssistant, setup) -> None:

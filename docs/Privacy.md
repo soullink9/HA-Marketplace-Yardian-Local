@@ -34,7 +34,7 @@ Tools checked:
 |---|---|
 | GitHub CLI (`gh`), used by GitHub's release workflow | Telemetry on by default; switched off with `GH_TELEMETRY` and `DO_NOT_TRACK` |
 | `actions/checkout` on pull requests to a public repository | Sends GitHub a report with no switch to turn it off, so the workflows that run on pull requests fetch the code with plain git; only the release workflow, which never runs on pull requests, uses it |
-| hassfest, the HACS action, `actions/setup-python`, ruff | Checked: nothing sent |
+| hassfest, the HACS action, `actions/setup-python`, ruff, mypy and what it brings | Checked: nothing sent (mypy opens only a local socket, for its optional daemon) |
 | pyyardian | Checked: talks only to the controller |
 | `pytest-homeassistant-custom-component` and what it brings (including `pytest-codspeed`) | Checked: nothing sent; the CodSpeed plugin does nothing unless run with `--codspeed`, which the checks never do |
 | pip installing from PyPI | Its User-Agent (operating system, Python version) ends up in PyPI's public download statistics. That's PyPI's server log, not code here, and it can't be turned off |

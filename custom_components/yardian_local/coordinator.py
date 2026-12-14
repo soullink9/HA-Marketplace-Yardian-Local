@@ -10,7 +10,7 @@ import logging
 import math
 import re
 import time
-from typing import Any
+from typing import Any, TypedDict
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
@@ -37,6 +37,15 @@ _LOGGER = logging.getLogger(__name__)
 
 type YardianConfigEntry = ConfigEntry[YardianCoordinator]
 
+
+class YardianData(TypedDict):
+    """What one poll returns (``coordinator.data``). Zone numbers are 0-based."""
+
+    zones: list[list[Any]]  # [name, enabled, ...] per zone, in the controller's order
+    active: set[int]  # running zones
+    oper: dict[str, Any]  # the controller's operating info (rain delay, standby, ...)
+
+
 # Keys in the controller's device info that may hold the firmware version. The API isn't documented,
 # so match the likely names but not look-alikes such as "hwVersion" or "apiVersion".
 _FIRMWARE_KEY = re.compile(r"(?i)(fw|firmware|sw|software)_?(ver(sion)?)?|version")
@@ -47,7 +56,7 @@ def _is_int(value: Any) -> bool:
     return isinstance(value, int) and not isinstance(value, bool)
 
 
-def clean_zones(raw: Any) -> list[list] | None:
+def clean_zones(raw: Any) -> list[list[Any]] | None:
     """Return the controller's zone list in the shape entities read, or None if it isn't a list at all.
 
     Each zone is ``[name, enabled, ...]``. The controller's API isn't documented, so a zone entry that isn't a
@@ -115,16 +124,18 @@ def clean_last_start(raw: Any) -> datetime | None:
     return parsed
 
 
-class YardianCoordinator(DataUpdateCoordinator[dict]):
+class YardianCoordinator(DataUpdateCoordinator[YardianData]):
     """Poll the controller and keep the Home Assistant side of its data.
 
-    ``data`` after each poll: ``{"zones": [[name, enabled, ...], ...], "active": {zone, ...}, "oper": {...}}``.
-    Zone numbers are 0-based here (the controller's numbering); entities show them 1-based.
+    ``data`` after each poll is a ``YardianData``. Zone numbers are 0-based here (the controller's numbering);
+    entities show them 1-based.
     """
 
     config_entry: YardianConfigEntry
 
-    def __init__(self, hass: HomeAssistant, entry: YardianConfigEntry, client: AsyncYardianClient, info: dict) -> None:
+    def __init__(
+        self, hass: HomeAssistant, entry: YardianConfigEntry, client: AsyncYardianClient, info: dict[str, Any]
+    ) -> None:
         """Set up the coordinator; call ``async_load`` before the first refresh."""
         super().__init__(hass, _LOGGER, config_entry=entry, name=DOMAIN, update_interval=UPDATE_INTERVAL)
         self.client = client
@@ -140,7 +151,7 @@ class YardianCoordinator(DataUpdateCoordinator[dict]):
         self.water: dict[int, float] = {}  # estimated volume per zone, in the entry's units
         self.last_start: datetime | None = None  # when watering last began (any zone, any source)
 
-        self._store: Store[dict] = Store(hass, STORAGE_VERSION, STORAGE_KEY.format(entry_id=entry.entry_id))
+        self._store: Store[dict[str, Any]] = Store(hass, STORAGE_VERSION, STORAGE_KEY.format(entry_id=entry.entry_id))
         self._save_due = False
         self._last_poll: float | None = None
 
@@ -156,7 +167,7 @@ class YardianCoordinator(DataUpdateCoordinator[dict]):
 
     # ------------------------------------------------------------------ saved data
 
-    def _stored(self) -> dict:
+    def _stored(self) -> dict[str, Any]:
         """Return the data to save. Store calls this when it writes, so clear the pending flag here."""
         self._save_due = False
         return {
@@ -189,7 +200,7 @@ class YardianCoordinator(DataUpdateCoordinator[dict]):
 
     # ------------------------------------------------------------------ polling
 
-    async def _async_update_data(self) -> dict:
+    async def _async_update_data(self) -> YardianData:
         """Poll the controller, then update the water estimate and the last watering time."""
         try:
             state = await self.client.fetch_device_state()

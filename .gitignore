@@ -6,3 +6,6 @@ __pycache__/
 .coverage
 # the release zip, built by scripts/build_package.py
 dist/
+.mypy_cache/
+# mypy's own environment, made by scripts/install_checks.sh
+.venv-typing/

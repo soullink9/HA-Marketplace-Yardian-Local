@@ -25,7 +25,7 @@ on those models. The blueprint runs one zone at a time, so that doesn't matter t
 | **Last watering** (sensor, timestamp) | When watering last began, from Home Assistant or anywhere else. Stays readable while the controller is offline. The blueprint uses it to never water twice a day. |
 | **Water used** (sensor) | Estimated water used by all zones together, in gallons or litres. Only ever goes up; ready for the Energy dashboard. |
 | **Flow rate** (number, configuration) | The flow rate every zone uses for the water estimate, in gal/min or L/min. 0 means no estimate. |
-| **Standby** (binary sensor, diagnostic) | On while the controller is in standby, as set in the Yardian app. Read only. |
+| **Standby** (binary sensor, diagnostic) | On while the controller is in standby, as set in the Yardian app. Read only. Unknown if the controller doesn't report it. |
 | **Rain delay** (sensor, diagnostic) | The controller's own rain delay, as it reports it. Read only. |
 
 **A newly enabled entity shows Unknown at first.** When you enable a disabled entity (a zone's own flow rate, say),

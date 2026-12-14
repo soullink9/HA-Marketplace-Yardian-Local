@@ -8,14 +8,24 @@ to write commits, and how a release is made. [Development](docs/Development.md) 
 You need Python 3.14, what Home Assistant 2026.11 runs on and what the workflows use. From the repository root:
 
 ```sh
-scripts/install_checks.sh   # ruff, pinned by version and hashes (requirements-ci.txt), and the test suite (requirements_test.txt)
-scripts/check.sh            # ruff check && ruff format --check, pytest, then python3 scripts/build_package.py
+scripts/install_checks.sh   # ruff (requirements-ci.txt) and mypy (requirements-mypy.txt), pinned by version and hashes,
+                            # the test suite (requirements_test.txt), and mypy's own .venv-typing/ (requirements_typing.txt)
+scripts/check.sh            # ruff check && ruff format --check, mypy, pytest with coverage, then the zip build
 ```
 
-`scripts/check.sh lint` runs only ruff, and `scripts/check.sh test` only the tests and the zip build. These scripts are
-exactly what Gitea's and GitHub's workflows run. GitHub also runs Home Assistant's `hassfest` and the Marketplace's
-own checks, which come from GitHub and can only run there. For coverage:
-`python -m pytest --cov=custom_components.yardian_local --cov-report=term-missing`.
+`scripts/check.sh lint` runs only ruff, `scripts/check.sh typing` only mypy, and `scripts/check.sh test` only the tests
+(which fail below 95% coverage) and the zip build; `scripts/install_checks.sh lint|test|typing` installs just what each
+needs. These scripts are exactly what Gitea's and GitHub's workflows run. GitHub also runs Home Assistant's `hassfest`
+and the Marketplace's own checks, which come from GitHub and can only run there.
+
+**The quality scale.** The integration meets Home Assistant's
+[integration quality scale](https://developers.home-assistant.io/docs/core/integration-quality-scale/) up to
+Platinum, the tier in `manifest.json`. `custom_components/yardian_local/quality_scale.yaml` records every rule as done
+or exempt, with the reason; `tests/test_quality_scale.py` fails if a rule is missing or an exemption has no reason. A
+change must keep every rule met: strict typing (mypy, settings in `pyproject.toml`), test coverage above 95%,
+translated errors and entity names, and the docs pages. When Home Assistant adds a rule, add it to both files.
+`typings/pyyardian/` types the part of pyyardian the integration uses, since the library has no type hints: check it
+whenever pyyardian is updated.
 
 Then install the change on a test Home Assistant and run one zone for a minute: nothing in the tests talks to a real
 controller.
@@ -173,9 +183,11 @@ A change to documentation only (the README, `docs/`, the root `.md` files) is no
 `### Repository` if it's worth noticing.
 
 **Pinning.** GitHub actions are pinned by full commit SHA with the version in a comment, the Gitea image
-(`python:3.14-trixie`) by digest, and ruff by version and every wheel's sha256 in `requirements-ci.txt`. To update
-one, look up the new value (`git ls-remote` for actions, the Docker registry for the image digest, PyPI's JSON API
-for ruff's hashes), check its changelog for breaking changes and telemetry, replace every occurrence (`grep -rn` the
+(`python:3.14-trixie`) by digest, ruff by version and every wheel's sha256 in `requirements-ci.txt`, and mypy and
+everything it needs the same way in `requirements-mypy.txt`. `requirements_typing.txt` pins the Home Assistant mypy
+checks against: move it to every new Home Assistant release. To update one, look up the new value (`git ls-remote`
+for actions, the Docker registry for the image digest, PyPI's JSON API for ruff's hashes, `uv pip compile` as the
+file's header says for mypy's), check its changelog for breaking changes and telemetry, replace every occurrence (`grep -rn` the
 old value), and ship it as a maintenance release. The workflows that run on pull requests fetch the code with plain
 git instead of `actions/checkout`, which reports to GitHub on pull requests with no way to switch it off.
 

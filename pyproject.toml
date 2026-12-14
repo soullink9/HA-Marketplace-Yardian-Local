@@ -22,6 +22,19 @@ combine-as-imports = true
 [tool.ruff.lint.per-file-ignores]
 "tests/*.py" = ["D1", "E731", "C408", "SIM102", "SIM105", "SIM117"]
 
+[tool.mypy]
+# Strict typing, the quality scale's Platinum rule: scripts/check.sh runs mypy on the integration against the newest
+# Home Assistant (requirements_typing.txt).
+python_version = "3.14"
+strict = true
+files = ["custom_components/yardian_local"]
+mypy_path = "typings"  # pyyardian ships without type hints; typings/pyyardian/ is a stub of what the integration uses
+warn_unreachable = false  # the controller's answers are checked even where the stub says what type they are
+disallow_any_unimported = true
+no_implicit_reexport = true
+strict_bytes = true
+extra_checks = true
+
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
 testpaths = ["tests"]

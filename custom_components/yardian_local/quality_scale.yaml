@@ -1,0 +1,113 @@
+# Home Assistant's integration quality scale: https://developers.home-assistant.io/docs/core/integration-quality-scale/
+# Every rule of every tier up to Platinum, as done or exempt (with the reason). Rules checked against the developer
+# docs on 2026-12-14. hassfest reads this file only for Home Assistant Core integrations, so for this custom integration
+# it is our own record: tests/test_quality_scale.py checks it lists every rule and gives each exemption a reason.
+rules:
+  # Bronze
+  action-setup:
+    status: done
+    comment: Both actions are registered in async_setup (services.py), start_irrigation as a platform entity action.
+  appropriate-polling:
+    status: done
+    comment: Polled every 15 seconds (const.py UPDATE_INTERVAL), one request pair per poll, for near real-time zone state.
+  brands:
+    status: done
+    comment: Custom integrations ship their icons in brand/ (icon.png 256 px, icon@2x.png 512 px), checked by check_package.py.
+  common-modules: done
+  config-flow-test-coverage: done
+  config-flow: done
+  dependency-transparency:
+    status: done
+    comment: >-
+      pyyardian is open source (MIT) on GitHub and published on PyPI. Its PyPI uploads are not made from CI; that is
+      the library's own process, which this project can't change.
+  docs-actions: done
+  docs-conditions:
+    status: exempt
+    comment: The integration provides no conditions of its own.
+  docs-high-level-description: done
+  docs-installation-instructions: done
+  docs-removal-instructions: done
+  docs-triggers:
+    status: exempt
+    comment: The integration provides no triggers of its own.
+  entity-event-setup:
+    status: done
+    comment: Entities subscribe only through CoordinatorEntity; restoring the number settings happens in async_added_to_hass.
+  entity-unique-id: done
+  has-entity-name: done
+  runtime-data: done
+  test-before-configure: done
+  test-before-setup: done
+  unique-config-entry: done
+
+  # Silver
+  action-exceptions:
+    status: done
+    comment: >-
+      Zone switches, the Stop all button and start_irrigation raise translated HomeAssistantError or
+      ServiceValidationError. Deliberate exception, the owner's decision: yardian_local.notify never raises. It logs a
+      missing, invalid or failing target and still notifies the rest, because a failing notification would stop the
+      watering automation that calls it.
+  config-entry-unloading: done
+  docs-configuration-parameters:
+    status: done
+    comment: There is no options flow; the settings are entities on the device page, documented in docs/Settings.md.
+  docs-installation-parameters: done
+  entity-unavailable: done
+  integration-owner: done
+  log-when-unavailable:
+    status: done
+    comment: The coordinator raises UpdateFailed, so Home Assistant logs once when the controller is lost and once when it's back.
+  parallel-updates: done
+  reauthentication-flow: done
+  test-coverage: done
+
+  # Gold
+  devices: done
+  diagnostics: done
+  discovery-update-info:
+    status: exempt
+    comment: The controller can't be discovered (see discovery); a new address is entered with Reconfigure.
+  discovery:
+    status: exempt
+    comment: >-
+      Yardian controllers don't announce themselves over mDNS, SSDP or any other discovery protocol, and Aeon Matrix
+      has no registered MAC prefix to match on DHCP.
+  docs-data-update: done
+  docs-examples: done
+  docs-known-limitations: done
+  docs-supported-devices: done
+  docs-supported-functions: done
+  docs-troubleshooting: done
+  docs-use-cases: done
+  dynamic-devices:
+    status: exempt
+    comment: Each entry is one controller, a single device tied to the entry; its zones are fixed by the hardware.
+  entity-category: done
+  entity-device-class: done
+  entity-disabled-by-default: done
+  entity-translations: done
+  exception-translations: done
+  icon-translations: done
+  reconfiguration-flow: done
+  repair-issues:
+    status: exempt
+    comment: >-
+      Nothing needs a repair: a rejected token starts re-authentication and a new address is set with Reconfigure.
+  stale-devices:
+    status: exempt
+    comment: Each entry is one controller, a single device that is removed with its entry.
+
+  # Platinum
+  async-dependency:
+    status: done
+    comment: pyyardian is asyncio-based (aiohttp).
+  inject-websession:
+    status: done
+    comment: The client gets Home Assistant's shared aiohttp session (async_get_clientsession).
+  strict-typing:
+    status: done
+    comment: >-
+      mypy --strict passes against the newest Home Assistant (pyproject.toml, scripts/check.sh typing, CI).
+      pyyardian ships without type hints, so typings/pyyardian/ types what the integration uses.

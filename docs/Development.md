@@ -11,18 +11,20 @@ custom_components/yardian_local/
   const.py           domain, poll interval, water-counting limits, storage key; each value says why
   coordinator.py     polling, the water estimate, saved data (water totals, last watering)
   entity.py          the base entity: device, unique ID, sending commands, renaming in place
-  switch.py          a switch per zone, and the start_irrigation action
+  switch.py          a switch per zone
   number.py          run times and flow rates (kept in Home Assistant, restored after restarts)
   sensor.py          Active zone, Last watering, Rain delay, Water used (total and per zone)
   binary_sensor.py   Watering, Standby
   button.py          Stop all
-  services.py        the notify action
+  services.py        both actions: notify and start_irrigation (registered once, at load)
   diagnostics.py     the diagnostics download (identifiers removed)
   config_flow.py     the setup form (host and access token, fixes the unit system), re-authentication, Reconfigure
   services.yaml, translations/en.json (names and messages), icons.json, brand/, LICENSE
+  quality_scale.yaml every quality scale rule, done or exempt (see Quality scale below)
 blueprints/automation/yardian/
   yardian_lawn_schedule.yaml   the schedule; its header comment maps the flow
 tests/               pytest with a real Home Assistant; tests/README.md lists every file
+typings/pyyardian/   type stub for the part of pyyardian the integration uses (the library has no type hints)
 scripts/             the checks and release helpers both forges run (see the table below)
 .gitea/workflows/    tests and releases on Gitea, the main copy (no GitHub needed)
 .github/workflows/   GitHub's checks (hassfest, the Marketplace's) and its copy of each release
@@ -88,9 +90,13 @@ identical; `test_blueprint.py` fails if they differ.
 ## Checks
 
 ```sh
-scripts/install_checks.sh   # ruff (pinned by hashes) and the test suite (requirements_test.txt), on Python 3.14
-scripts/check.sh            # ruff check and format, pytest, then build and check the release zip
+scripts/install_checks.sh   # ruff and mypy (pinned by hashes), the test suite, and .venv-typing/ for mypy, on Python 3.14
+scripts/check.sh            # ruff check and format, mypy --strict, pytest (at least 95% coverage), then the release zip
 ```
+
+mypy checks against the newest Home Assistant (`requirements_typing.txt`) in its own environment, `.venv-typing/`,
+because the test suite's package brings an older one. pyyardian has no type hints, so `typings/pyyardian/` types the
+part the integration uses.
 
 The tests run on a real Home Assistant (`pytest-homeassistant-custom-component`), with the controller faked by
 `tests/conftest.py`. That package lags Home Assistant: its newest release brings Home Assistant 2026.10.4, so a
@@ -112,13 +118,24 @@ Decisions made on purpose, and why:
   built-in Yardian integration, and hassfest rejects an exact pin of a package Core depends on, because Core's next
   bump would then break the install.
 
-## Quality scale notes
+## Quality scale
 
-Rules from Home Assistant's integration quality scale that don't apply here: **options flow** (every setting is an
-entity on the device page instead, so it can be changed from a dashboard), **discovery** (the controller doesn't
-announce itself), **stale devices** (one device per controller), **dynamic devices** (zones are read at setup; a reload
-picks up new ones, see [Troubleshooting](Troubleshooting.md#known-issues)), and **translations other than English**
-(English only, by choice).
+The integration meets Home Assistant's
+[integration quality scale](https://developers.home-assistant.io/docs/core/integration-quality-scale/) up to
+**Platinum** (`"quality_scale": "platinum"` in `manifest.json`). Every rule is listed in
+[`quality_scale.yaml`](../custom_components/yardian_local/quality_scale.yaml) as done or exempt, with the reason, and
+`tests/test_quality_scale.py` keeps that list complete. Home Assistant's own checker (hassfest) grades only Core
+integrations, so the file is this project's record rather than an official grade.
+
+Exempt, because they don't apply: **discovery** and updating the address from it (the controller doesn't announce
+itself), **stale devices** and **dynamic devices** (one device per controller; zones are read at setup and a reload
+picks up new ones, see [Troubleshooting](Troubleshooting.md#known-issues)), **repair issues** (re-authentication and
+Reconfigure cover what the user can fix), and custom **triggers** and **conditions** (there are none). There is no
+options flow: every setting is an entity on the device page instead, so it can be changed from a dashboard.
+Translations other than English are left out, by choice.
+
+One deliberate exception inside a rule: `yardian_local.notify` never raises, although actions should raise on failure
+(it logs instead, so a missing phone can't stop the watering automation; see [Entities](Entities.md#yardian_localnotify)).
 
 ## Tests and releases: the files
 

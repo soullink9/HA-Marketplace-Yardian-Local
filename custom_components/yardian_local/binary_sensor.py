@@ -40,7 +40,12 @@ class Standby(YardianEntity, BinarySensorEntity):
     _attr_translation_key = "standby"
 
     @property
-    def is_on(self) -> bool:
-        """The controller reports standby as an end time; standby is on until then."""
+    def is_on(self) -> bool | None:
+        """The controller reports standby as an end time; standby is on until then.
+
+        Unknown, rather than off, when the controller's answer has no end time (or one that isn't a whole number).
+        """
         end = self.coordinator.data["oper"].get("iStandby")
-        return isinstance(end, int) and end > dt_util.utcnow().timestamp()
+        if not isinstance(end, int) or isinstance(end, bool):
+            return None
+        return end > dt_util.utcnow().timestamp()
