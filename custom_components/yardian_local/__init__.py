@@ -6,7 +6,7 @@ How the pieces fit:
 - entity.py is the base class; each platform file adds one kind of entity. Names and icons are in
   translations/en.json and icons.json.
 - services.py adds ``yardian_local.notify``; switch.py adds ``yardian_local.start_irrigation``.
-- The blueprint in blueprints/automation/yardian/ is the schedule. It relies on two things from here:
+- The lawn watering blueprint (in the HA-Marketplace-Blueprints repository) is the schedule. It relies on two things from here:
   every zone start carries a duration (so the controller always stops on its own), and the
   "Last watering" sensor (so a day is never watered twice, even after a crash).
 """

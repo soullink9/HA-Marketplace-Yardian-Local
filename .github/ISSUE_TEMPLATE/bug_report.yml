@@ -1,5 +1,5 @@
 name: Bug report
-description: Something in Yardian Local or the watering blueprint isn't working as it should.
+description: Something in Yardian Local isn't working as it should (for the watering blueprint, use HA-Marketplace-Blueprints).
 labels: [bug, yardian_local]
 body:
   - type: input
@@ -29,7 +29,6 @@ body:
         - Setup (adding the controller)
         - Zone switches, run times or the Stop all button
         - Water usage or the Energy dashboard
-        - The blueprint's schedule or skips
         - Recovery after Home Assistant or the controller went down
         - Notifications
         - Something else

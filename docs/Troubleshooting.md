@@ -51,6 +51,8 @@ download (see [Entities](Entities.md#diagnostics-download)), which removes ident
 
 ### The blueprint
 
+The blueprint comes from [HA-Marketplace-Blueprints](https://github.com/soullink9/HA-Marketplace-Blueprints); report blueprint problems there.
+
 - **One zone at a time**, in the order you pick. There's no running zones in parallel, and no cycle-and-soak (splitting
   a zone's time into shorter runs).
 - **One cycle a day per automation**, with one set of watering days for all its zones. For a second daily cycle, or
@@ -59,4 +61,4 @@ download (see [Entities](Entities.md#diagnostics-download)), which removes ident
 - **Sunrise is calculated, not read from a sensor**, to within about two minutes, and a cycle that would have to start
   before midnight starts at midnight.
 - **Notifications to Companion app devices** are sent to `notify.mobile_app_<device name>`. If you renamed the
-  phone's notify action separately from its device, add it under **Other notify actions** instead.
+  phone's notify action separately from its device, pick it under **Other notification targets** instead.

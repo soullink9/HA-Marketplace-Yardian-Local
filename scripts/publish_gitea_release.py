@@ -2,7 +2,7 @@
 
 Used by .gitea/workflows/release.yml:
     python3 scripts/publish_gitea_release.py <tag> <commit> <title> <notes file> <file>...
-(the files are what build_package.py put in dist/: the integration's zip and yardian_lawn_schedule.yaml)
+(the files are what build_package.py put in dist/: the integration's zip)
 
 GitHub's workflow uses the `gh` tool for this; Gitea has no such tool on its runners, so this talks to Gitea's
 API directly, with Python's standard library only (so it runs on any runner, with nothing to install).

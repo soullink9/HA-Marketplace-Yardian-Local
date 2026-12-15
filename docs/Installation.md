@@ -64,15 +64,15 @@ for its run time.
 
 ## 4. Import the blueprint and schedule
 
-The blueprint is the schedule: it decides when to water, skips for weather and town rules, and runs the zones.
+The blueprint is the schedule: it decides when to water, skips for weather and town rules, and runs the zones. It
+lives in [HA-Marketplace-Blueprints](https://github.com/soullink9/HA-Marketplace-Blueprints), next to the other blueprints.
 
-1. Go to **Settings → Automations & scenes → Blueprints → Import blueprint** and paste:
-   `https://github.com/soullink9/HA-Marketplace-Yardian-Local/blob/main/blueprints/automation/yardian/yardian_lawn_schedule.yaml`
-   (or copy [`blueprints/automation/yardian/yardian_lawn_schedule.yaml`](../blueprints/automation/yardian/yardian_lawn_schedule.yaml)
-   into `/config/blueprints/automation/yardian/` and reload automations).
+1. [Import the blueprint](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fsoullink9%2FHA-Marketplace-Blueprints%2Fblob%2Fmain%2Fblueprints%2Fyardian_lawn_schedule%2Fyardian_lawn_schedule.yaml), or go to **Settings → Automations & scenes → Blueprints → Import blueprint** and
+   paste:
+   `https://github.com/soullink9/HA-Marketplace-Blueprints/blob/main/blueprints/yardian_lawn_schedule/yardian_lawn_schedule.yaml`
 2. Open the blueprint and choose **Create automation**.
 3. Pick your **zones** in the order they should run, and the controller's **Stop all** button. Everything else has a
-   sensible default; [Blueprint Settings](Blueprint-Settings.md) explains each one.
+   sensible default; [Lawn Watering](https://github.com/soullink9/HA-Marketplace-Blueprints/blob/main/docs/Lawn-Watering.md) explains each one.
 4. Save.
 
 To pause watering at any time, turn the automation off. If you also use the Yardian app's own schedule, turn that
@@ -92,7 +92,7 @@ Both keep the entities, their settings, history and the water totals.
 From the Marketplace, updates show up under **Settings → Updates**. After installing one, Home Assistant asks for a
 restart (shown under **Settings → System → Repairs**); the new version runs after it. By hand, replace the
 `yardian_local` folder with the new version and restart. To update the blueprint,
-re-import it from the same address (Home Assistant asks before overwriting) and reload automations. Your automation
+re-import it from the address above (Home Assistant asks before overwriting) and reload automations. Your automation
 keeps its settings. The [changelog](../CHANGELOG.md) lists what changed.
 
 ## Removing

@@ -1,5 +1,32 @@
 # Changelog
 
+## 2026.12.14
+
+The lawn watering blueprint has moved to [HA-Marketplace-Blueprints](https://github.com/soullink9/HA-Marketplace-Blueprints),
+next to the other blueprints, and is no longer part of this repository or its releases. The copy there is newer
+(v0.8.0): it checks that every stop worked, sends a critical alert if water may still be running, and checks for bans,
+cold and the controller before each zone, not just rain. The integration itself doesn't change.
+
+- **If you already use the blueprint,** switch to the new copy once: go to **Settings → Automations & scenes →
+  Blueprints → Import blueprint**, paste
+  `https://github.com/soullink9/HA-Marketplace-Blueprints/blob/main/blueprints/yardian_lawn_schedule/yardian_lawn_schedule.yaml`
+  and confirm overwriting the existing blueprint, then reload automations. Your automations keep their settings, and
+  **Re-import blueprint** works again afterwards (the old address stops working with this release). Then open each
+  automation made from it and check **Other notification targets**: the old **Other notify actions** text box is
+  gone, so pick any extra notify targets again.
+- **If you copied the blueprint file in by hand** instead of importing it, the import above adds it as a second
+  blueprint. Open each automation's YAML (⋮ → **Edit in YAML**), change `path:` under `use_blueprint:` to
+  `soullink9/yardian_lawn_schedule.yaml`, save, then delete the old blueprint.
+- **Docs:** the [Installation](docs/Installation.md) page and the README import the blueprint from its new home, and
+  the Blueprint Settings page is replaced by [Lawn Watering](https://github.com/soullink9/HA-Marketplace-Blueprints/blob/main/docs/Lawn-Watering.md)
+  in HA-Marketplace-Blueprints. Blueprint bug reports go there too.
+
+### Repository
+
+- Removed `blueprints/`, `tests/test_blueprint.py` and `docs/Blueprint-Settings.md`. Releases now publish only
+  `yardian_local.zip` (`scripts/build_package.py`, `scripts/release_notes.py`), and the minimum Home Assistant version
+  check no longer reads the blueprint.
+
 ## 2026.12.13
 
 Yardian Local now meets every rule of Home Assistant's integration quality scale up to Platinum, the highest tier.

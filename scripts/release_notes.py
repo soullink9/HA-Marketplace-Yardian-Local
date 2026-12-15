@@ -31,14 +31,6 @@ ZIP = f"{DOMAIN}.zip"  # the same name in every release, so .../releases/latest/
 # A version tag, matched in full: year, month 1-12 and day 1-31 without leading zeros, then an optional same-day
 # number from 2 up. Nothing else (no suffixes, no pre-releases).
 VERSION_TAG = re.compile(r"[vV][0-9]{4}\.(1[0-2]|[1-9])\.(3[01]|[12][0-9]|[1-9])(\.([2-9]|[1-9][0-9]+))?")
-# Files published next to the zip, as (file name, what it is for the install steps).
-EXTRA_ASSETS = [
-    (
-        "yardian_lawn_schedule.yaml",
-        "the watering blueprint. Import it under **Settings → Automations & scenes → Blueprints → Import "
-        "blueprint**, or copy it into `/config/blueprints/automation/yardian/` and reload automations.",
-    ),
-]
 
 
 def is_version_tag(tag):
@@ -103,8 +95,6 @@ def install_steps(repo, tag):
         f"- **By hand:** download **{ZIP}** below ({download}/{ZIP}), unzip it into `/config/custom_components/` "
         f"(you get `/config/custom_components/{DOMAIN}/`), and restart Home Assistant.\n"
     )
-    for name, description in EXTRA_ASSETS:
-        steps += f"- **{name}** ({download}/{name}): {description}\n"
     return steps + "\n[Installation](docs/Installation.md) has the details.\n\n"
 
 

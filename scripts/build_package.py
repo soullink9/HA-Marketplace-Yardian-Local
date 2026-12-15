@@ -1,7 +1,7 @@
 """Builds the release's zip of the integration, then checks it the way Home Assistant will read it.
 
 Used by both release workflows and the test workflow:  python3 scripts/build_package.py
-Writes dist/yardian_local.zip (and yardian_lawn_schedule.yaml next to it), and exits non-zero if check_package.py finds a problem.
+Writes dist/yardian_local.zip and exits non-zero if check_package.py finds a problem.
 
 The zip holds one folder, yardian_local/, so unzipping it into /config/custom_components/ gives Home Assistant
 /config/custom_components/yardian_local/. Only the integration's own files go in: Python's __pycache__ folders
@@ -10,7 +10,6 @@ code always gives the same zip, byte for byte.
 """
 
 from pathlib import Path
-import shutil
 import sys
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
@@ -22,10 +21,6 @@ DOMAIN = "yardian_local"
 SOURCE = ROOT / "custom_components" / DOMAIN
 DIST = ROOT / "dist"
 FIXED_DATE = (2020, 1, 1, 0, 0, 0)  # zip dates can't be earlier than 1980; any fixed date makes builds repeatable
-# Other files published next to the zip, as (path in the repository, name in dist/).
-EXTRA_COPIES = [
-    ("blueprints/automation/yardian/yardian_lawn_schedule.yaml", "yardian_lawn_schedule.yaml"),
-]
 
 
 def integration_files():
@@ -39,7 +34,7 @@ def integration_files():
 
 
 def build():
-    """Write dist/<domain>.zip (and copy any other release files next to it); return the zip's path."""
+    """Write dist/<domain>.zip and return its path."""
     DIST.mkdir(exist_ok=True)
     zip_path = DIST / f"{DOMAIN}.zip"
     with ZipFile(zip_path, "w", ZIP_DEFLATED) as archive:
@@ -48,8 +43,6 @@ def build():
             info.compress_type = ZIP_DEFLATED
             info.external_attr = 0o644 << 16  # an ordinary readable file, whatever the checkout's permissions
             archive.writestr(info, (SOURCE.parent / name).read_bytes())
-    for source, name in EXTRA_COPIES:
-        shutil.copyfile(ROOT / source, DIST / name)
     return zip_path
 
 

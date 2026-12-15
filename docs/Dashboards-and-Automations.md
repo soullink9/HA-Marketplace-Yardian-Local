@@ -43,7 +43,7 @@ For the water totals in the Energy dashboard instead, see
 
 The blueprint is the schedule: it decides when to water, skips for weather and town rules, and runs the zones one at
 a time, safely. [Installation](Installation.md#4-import-the-blueprint-and-schedule) shows how to import it,
-[Blueprint Settings](Blueprint-Settings.md) explains every setting, and
+[Lawn Watering](https://github.com/soullink9/HA-Marketplace-Blueprints/blob/main/docs/Lawn-Watering.md) in HA-Marketplace-Blueprints explains every setting, and
 [Fail-Safe and Recovery](Fail-Safe-and-Recovery.md) what happens when something goes down.
 
 ## Your own automations

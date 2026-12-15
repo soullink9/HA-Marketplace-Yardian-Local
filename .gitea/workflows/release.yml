@@ -1,4 +1,4 @@
-# Publishes a release on Gitea: yardian_local.zip and yardian_lawn_schedule.yaml, with notes from that version's
+# Publishes a release on Gitea: yardian_local.zip, with notes from that version's
 # section of CHANGELOG.md.
 #
 # Two ways to start it:

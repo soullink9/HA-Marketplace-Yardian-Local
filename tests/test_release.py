@@ -289,7 +289,7 @@ def gitea(socket_enabled):
 
 def test_publish(gitea: str, built: dict, tmp_path: Path) -> None:
     """Create, update, refuse: the Gitea side of a release."""
-    files = [ROOT / "dist" / ZIP] + [ROOT / "dist" / name for _, name in build_package.EXTRA_COPIES]
+    files = [ROOT / "dist" / ZIP]
     env = {**os.environ, "GITHUB_SERVER_URL": gitea, "GITHUB_REPOSITORY": "owner/repo", "RELEASE_TOKEN": "secret"}
     env.pop("GITEA_INTERNAL_URL", None)
     assert run_notes(f"v{VERSION}", tmp_path)[0] == 0

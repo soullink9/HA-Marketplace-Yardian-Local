@@ -7,7 +7,6 @@ import re
 
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
-import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 INTEGRATION = ROOT / "custom_components" / "yardian_local"
@@ -71,12 +70,9 @@ def test_every_field_is_described() -> None:
 
 
 def test_minimum_home_assistant_agrees() -> None:
-    """hacs.json, the README and Installation "Needs" lines, the blueprint and CONTRIBUTING.md name one version."""
+    """hacs.json, the README and Installation "Needs" lines and CONTRIBUTING.md name one version."""
     minimum = json.loads((ROOT / "hacs.json").read_text())["homeassistant"]
     short = minimum.removesuffix(".0")
-    blueprint = (ROOT / "blueprints/automation/yardian/yardian_lawn_schedule.yaml").read_text()
-    blueprint = blueprint.replace("!input", "")
-    assert yaml.safe_load(blueprint)["blueprint"]["homeassistant"]["min_version"] == minimum
     for page in ("README.md", "docs/Installation.md"):
         assert f"**Needs:** Home Assistant {short} or newer" in (ROOT / page).read_text(), page
     contributing = (ROOT / "CONTRIBUTING.md").read_text()

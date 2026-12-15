@@ -21,8 +21,6 @@ custom_components/yardian_local/
   config_flow.py     the setup form (host and access token, fixes the unit system), re-authentication, Reconfigure
   services.yaml, translations/en.json (names and messages), icons.json, brand/, LICENSE
   quality_scale.yaml every quality scale rule, done or exempt (see Quality scale below)
-blueprints/automation/yardian/
-  yardian_lawn_schedule.yaml   the schedule; its header comment maps the flow
 tests/               pytest with a real Home Assistant; tests/README.md lists every file
 typings/pyyardian/   type stub for the part of pyyardian the integration uses (the library has no type hints)
 scripts/             the checks and release helpers both forges run (see the table below)
@@ -72,20 +70,12 @@ answer is checked before use.
 - **Last watering:** `async_mark_start` saves immediately. Zone switches call it when they start a zone, and polling
   calls it when watering starts from anywhere else (not within 2 minutes of a start Home Assistant made).
 
-## How the blueprint decides
+## The blueprint
 
-Triggers: `schedule` (the minute the cycle should start), `ha_start`, `controller_back` (the Stop all button leaves
-`unavailable`), `watchdog` (a zone on longer than the cap plus 2 minutes) and `reminder`.
-
-1. Silent exits: not a watering day, out of season, too early, another run busy, or today already handled (the
-   automation's `last_triggered` or the **Last watering** sensor, found through the Stop all button's device).
-2. Past the recovery window: notify, stop.
-3. Controller offline: wait for it, until the recovery window ends.
-4. Weather and local rules: skip with the reasons.
-5. Run zones one at a time with `yardian_local.start_irrigation`, checking each starts and stops on time.
-
-**The start time is calculated twice**: in the `schedule` trigger and in the `start_ts` variable. They must stay
-identical; `test_blueprint.py` fails if they differ.
+The watering blueprint lives in
+[HA-Marketplace-Blueprints](https://github.com/soullink9/HA-Marketplace-Blueprints) (`blueprints/yardian_lawn_schedule/`),
+with its own tests and releases. It relies on two things from here: every zone start carries a duration, and the
+**Last watering** sensor. Keep both when changing the integration.
 
 ## Checks
 
@@ -149,7 +139,7 @@ Gitea is the main copy of this repository; it push-mirrors to GitHub, the public
 | `.github/workflows/ci.yml` | GitHub's checks on every push and pull request, and weekly: lint, the tests and Home Assistant's `hassfest` (which comes from GitHub, so it runs only there) |
 | `.github/workflows/validate.yml` | The Marketplace's own checks (the HACS action), which its catalog requires; GitHub only, for the same reason |
 | `scripts/release_notes.py` | Shared by both release workflows: checks the version, gives the release's title, writes the notes (install steps with the zip's address on GitHub, then the changelog section) |
-| `scripts/build_package.py` | Builds `dist/yardian_local.zip`, the same bytes every time, and checks it with `check_package.py`; copies `yardian_lawn_schedule.yaml` next to it |
+| `scripts/build_package.py` | Builds `dist/yardian_local.zip`, the same bytes every time, and checks it with `check_package.py` |
 | `scripts/check_package.py` | Checks the zip the way it gets installed: one `yardian_local/` folder, a manifest for that domain at the repository's version, the icon, exactly the integration's files |
 | `scripts/publish_gitea_release.py` | Creates or updates the Gitea release and uploads its files, through Gitea's API (standard library only) |
 | `scripts/plan_github_releases.py` | Used by the GitHub release workflow: lists the version tags GitHub has no published release for yet, oldest first, and which one becomes "Latest" (standard library only) |

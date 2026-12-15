@@ -25,7 +25,6 @@ python -m pytest
 | `test_services.py` | Both actions exist as soon as the integration loads; `yardian_local.notify` only ever calls `notify.` actions, and never fails on a missing phone |
 | `test_diagnostics.py` | The diagnostics download keeps what helps and removes identifiers, network details and location |
 | `test_translations.py` | Every entity's name and icon resolve, the English names don't change, no URL in any translation, the minimum Home Assistant version agrees everywhere, every docs page is linked from the README |
-| `test_blueprint.py` | Static checks for the watering blueprint |
 | `test_release.py` | The release scripts (publishing against a fake Gitea server), the date version rules, the workflow rules and the no-telemetry check |
 
 Nothing here talks to a real controller, so try changes on a real Home Assistant and a real controller too.

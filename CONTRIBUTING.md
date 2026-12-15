@@ -58,7 +58,7 @@ The rules this project keeps on top of those:
 - **Local only.** The integration talks to the controller's address the user enters, and nothing else.
 - **Every start has a duration.** Nothing may start a zone without a run time. That's what lets the controller stop
   a zone on its own when Home Assistant is down; it is the project's main safety promise.
-- **Never water twice in a day.** The blueprint decides a day is handled from the automation's `last_triggered` and
+- **Never water twice in a day.** The blueprint (in [HA-Marketplace-Blueprints](https://github.com/soullink9/HA-Marketplace-Blueprints)) decides a day is handled from the automation's `last_triggered` and
   the integration's **Last watering** sensor. `async_mark_start` saves that time immediately (not with the usual
   delay) so it survives a power cut. Keep both when changing either side.
 - **No helpers.** Users set everything in the UI; settings the integration needs (run times, flow rates) are its own
@@ -76,9 +76,6 @@ The rules this project keeps on top of those:
 `coordinator.data` (or a coordinator attribute for Home Assistant-side values), add it to `test_translations.py`'s
 names, and list it on the [Entities](docs/Entities.md) page.
 
-**Changing the start time calculation:** it exists twice in the blueprint (the `schedule` trigger and the `start_ts`
-variable). Change both the same way; `tests/test_blueprint.py` fails if they differ.
-
 ### Test layout
 
 pytest with `pytest-homeassistant-custom-component`: a real Home Assistant in the test process.
@@ -92,7 +89,7 @@ tests/
   test_config_flow.py       user, reauth and reconfigure flows, every error, duplicates
   test_<platform>.py        one per platform: every entity's state, attributes, availability
   test_diagnostics.py       diagnostics output, and that nothing identifying survives
-  test_<subject>.py         other checks (services, coordinator, translations, blueprint)
+  test_<subject>.py         other checks (services, coordinator, translations, quality scale)
   test_release.py           the release scripts, version rules, workflow rules, no telemetry
 ```
 
@@ -109,7 +106,7 @@ reminder once a matching version is installed: then delete both.
 
 `hacs.json` at the root is the Marketplace's file: the name it lists and the oldest Home Assistant version the
 integration works with, now `2026.11.0`. The same minimum is in the README's and the Installation page's **Needs**
-line and in the blueprint's `min_version`; `test_translations.py` fails if they differ. `hacs.json` doesn't set
+line; `test_translations.py` fails if they differ. `hacs.json` doesn't set
 `zip_release`: the Marketplace installs `custom_components/yardian_local/` from the tagged source, and the release zip
 is for installing by hand. Users add the repository as a custom repository (the README's first button).
 
@@ -156,7 +153,7 @@ installs from GitHub, so every link in the docs and release notes points there.
 Assistant's own format; it reads the same under Python's version rules, and the Marketplace sorts it correctly (a
 suffix like `-R2` would sort as a pre-release, below the first release). There are no pre-releases.
 
-Every change to anything that ships or runs (the integration, the blueprint, tests, scripts, workflows, pins) is a
+Every change to anything that ships or runs (the integration, tests, scripts, workflows, pins) is a
 release:
 
 1. Bump `version` in `custom_components/yardian_local/manifest.json`, the only version in the project.
@@ -171,8 +168,8 @@ release:
    ```
    Gitea's **Release** workflow (`.gitea/workflows/release.yml`) checks the tag is a date version that matches the
    manifest and has a changelog section (`scripts/release_notes.py`), runs every check, builds `yardian_local.zip`
-   and checks it installs (`scripts/build_package.py`), and publishes the release **V2026.11.29** with the zip, the
-   blueprint and notes (`scripts/publish_gitea_release.py`). If anything fails, nothing is published. **Actions →
+   and checks it installs (`scripts/build_package.py`), and publishes the release **V2026.11.29** with the zip and
+   notes (`scripts/publish_gitea_release.py`). If anything fails, nothing is published. **Actions →
    Release → Run workflow** with the version does the same and creates the tag.
 5. Gitea's push mirror sends `main` and the tag to GitHub (when commits are pushed, and every 8 hours). Every push
    from it starts GitHub's **Release** workflow, which publishes each version tag that has no GitHub release yet,

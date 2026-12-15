@@ -1,6 +1,6 @@
-# Publishes GitHub's releases: yardian_local.zip and yardian_lawn_schedule.yaml, with release notes taken from that version's section of
+# Publishes GitHub's releases: yardian_local.zip, with release notes taken from that version's section of
 # CHANGELOG.md. This is the copy the Marketplace installs and updates from.
-# (.gitea/workflows/release.yml publishes them on Gitea first; both use the scripts in scripts/.)
+# (.gitea/workflows/release.yml publishes it on Gitea first; both use the scripts in scripts/.)
 #
 # GitHub ends up with the same releases as Gitea: the same files, title and notes. Releases start on Gitea, and
 # Gitea's push mirror brings their tags here (every 8 hours). Every push from the mirror starts this workflow:

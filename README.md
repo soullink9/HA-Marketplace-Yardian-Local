@@ -10,9 +10,10 @@ Note: Built with the assistance of Claude.ai. I’m putting it here now so you d
 
 # Yardian Local
 
-A local-only Home Assistant integration for Yardian sprinkler controllers, plus a blueprint that runs your watering
-schedule and keeps running safely when Home Assistant doesn't. For anyone with a Yardian controller who wants their
-lawn watered on a schedule they control, without the cloud.
+A local-only Home Assistant integration for Yardian sprinkler controllers, made for the lawn watering blueprint in
+[HA-Marketplace-Blueprints](https://github.com/soullink9/HA-Marketplace-Blueprints), which runs your watering schedule
+and keeps running safely when Home Assistant doesn't. For anyone with a Yardian controller who wants their lawn
+watered on a schedule they control, without the cloud.
 
 [![Open your Home Assistant instance and open this repository in the Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=soullink9&repository=HA-Marketplace-Yardian-Local&category=integration)
 
@@ -48,8 +49,9 @@ the Yardian app).
    Yardian integration, remove it so the controller isn't polled twice.
 3. **Configure.** On the controller's device page, set each zone's **run time** (0 skips a zone) and the **Flow
    rate** if you want water estimates. [Settings](docs/Settings.md) explains each one.
-4. **Schedule.** [Import the blueprint](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fsoullink9%2FHA-Marketplace-Yardian-Local%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fyardian%2Fyardian_lawn_schedule.yaml),
-   then create an automation from it and pick your zones and the Stop all button. Every other setting is optional.
+4. **Schedule.** [Import the blueprint](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Fsoullink9%2FHA-Marketplace-Blueprints%2Fblob%2Fmain%2Fblueprints%2Fyardian_lawn_schedule%2Fyardian_lawn_schedule.yaml),
+   from HA-Marketplace-Blueprints, then create an automation from it and pick your zones and the Stop all button. Every
+   other setting is optional; [Lawn Watering](https://github.com/soullink9/HA-Marketplace-Blueprints/blob/main/docs/Lawn-Watering.md) explains them.
 
 The [Installation](docs/Installation.md) page has the details, including updating and removing.
 
@@ -63,7 +65,6 @@ The other pages here cover everything else:
 | [Settings](docs/Settings.md) | What you enter when adding the controller, and the run times and flow rates on its device page. |
 | [Entities](docs/Entities.md) | Every entity, the two actions, and the diagnostics download. |
 | [Dashboards and Automations](docs/Dashboards-and-Automations.md) | A ready-made dashboard card, the blueprint, and examples for your own automations. |
-| [Blueprint Settings](docs/Blueprint-Settings.md) | Every blueprint setting: schedule, season, recovery, weather, local rules and notifications. |
 | [Fail-Safe and Recovery](docs/Fail-Safe-and-Recovery.md) | What happens when Home Assistant or the controller goes down, and why it never waters twice. |
 | [How the Numbers Work](docs/How-the-Numbers-Work.md) | Where each value comes from, the water estimate, finding your flow rate and the Energy dashboard. |
 | [Troubleshooting](docs/Troubleshooting.md) | Debug logging, common questions and known issues. |
@@ -93,8 +94,6 @@ the checks and how to release.
   with host and access token, the polling and its error handling in `config_flow.py` and `coordinator.py`, the zone's
   enabled flag and reading standby from `iStandby` are adapted from it. The `start_irrigation` action keeps its name
   and limits so automations carry over.
-- **The blueprint's sunrise calculation** uses NOAA's
-  [General Solar Position Calculations](https://gml.noaa.gov/grad/solcalc/solareqns.PDF) (public domain).
 
 Yardian and Aeon Matrix are trademarks of Aeon Matrix; this project is not affiliated with or endorsed by them. The
 icon is original artwork made for this project.
