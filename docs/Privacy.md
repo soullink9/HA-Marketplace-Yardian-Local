@@ -37,6 +37,7 @@ Tools checked:
 | hassfest, the HACS action, `actions/setup-python`, ruff, mypy and what it brings | Checked: nothing sent (mypy opens only a local socket, for its optional daemon) |
 | pyyardian | Checked: talks only to the controller |
 | `pytest-homeassistant-custom-component` and what it brings (including `pytest-codspeed`) | Checked: nothing sent; the CodSpeed plugin does nothing unless run with `--codspeed`, which the checks never do |
+| meteorjson and meteorjson-orjson, the patched JSON library in the test environment | Checked: nothing sent |
 | pip installing from PyPI | Its User-Agent (operating system, Python version) ends up in PyPI's public download statistics. That's PyPI's server log, not code here, and it can't be turned off |
 
 ## Security

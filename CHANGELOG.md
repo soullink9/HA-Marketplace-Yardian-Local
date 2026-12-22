@@ -1,5 +1,25 @@
 # Changelog
 
+## 2026.12.22
+
+Nothing changes in how Yardian Local works. This is a dependency update for the checks, and there is nothing to change
+in your setup. The integration's own requirement, pyyardian 1.4.2, is still the newest release.
+
+### Repository
+
+- ruff 0.17.7 → 0.17.8 (`requirements-ci.txt`) and mypy 2.4.1 → 2.5.0 (`requirements-mypy.txt`), both pinned by
+  version and wheel hashes.
+- mypy checks the integration against Home Assistant 2026.12.3, was 2026.12.2 (`requirements_typing.txt`).
+- Gitea job image `python:3.14-trixie` moved to its current digest.
+- The test environment now uses meteorjson 3.13.0, the patched fork of orjson that Home Assistant ships, through
+  meteorjson-orjson 0.1.0 (`requirements_test.txt`). The test package still installs orjson, which has known
+  vulnerabilities and no fixed release. The integration itself uses neither. Both checked for telemetry: none
+  ([Privacy](docs/Privacy.md)).
+- Pinned habluetooth 7.1.2 for the tests, the version the test package's Home Assistant pins. The test package accepts
+  any newer one, and with 10.0.1 (released 2026-12-21) every test fails before it starts.
+- Already the newest, unchanged: `actions/checkout`, `actions/setup-python`, hassfest, the HACS action and
+  `pytest-homeassistant-custom-component` 0.13.375.
+
 ## 2026.12.14
 
 The lawn watering blueprint has moved to [HA-Marketplace-Blueprints](https://github.com/soullink9/HA-Marketplace-Blueprints),

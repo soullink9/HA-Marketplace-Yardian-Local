@@ -5,3 +5,11 @@
 pytest-homeassistant-custom-component==0.13.375
 # Imported by the tests directly (the integration's own requirement; Home Assistant 2026.11 ships the same version).
 pyyardian==1.4.2
+# The package above installs orjson, which has unpatched vulnerabilities and no fixed release. meteorjson is a patched
+# fork, and meteorjson-orjson redirects every `import orjson` to it. Test environment only: Home Assistant ships both
+# itself since 2026.12.2. Keep the versions Home Assistant pins, and delete both once the test package brings them.
+meteorjson==3.13.0
+meteorjson-orjson==0.1.0
+# The package above takes any habluetooth from 4.0 up, but its fixtures patch a function that newer releases removed (seen
+# with 10.0.1), so every test fails. This is the version its Home Assistant (2026.10.4) pins. Delete with the next bump.
+habluetooth==7.1.2
